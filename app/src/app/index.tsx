@@ -6,12 +6,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import type { Langue } from "@shared/types";
 import { Rond } from "@/components/rond";
-import { Galet, PapierQuiParle } from "@/components/icones";
+import { Galet, Icone, PapierQuiParle } from "@/components/icones";
 import { PastillesLangue } from "@/components/cartes";
 import { usePrefs } from "@/lib/prefs-context";
 import { parler, taire } from "@/lib/voix";
 import { dire } from "@/lib/phrases";
-import { analyser, memoire, prendrePhoto } from "@/lib/analyse";
+import { lancerAgent, memoire, prendrePhoto } from "@/lib/analyse";
 import { MODE_MOCK } from "@/lib/config";
 import { C, POLICE } from "@/theme";
 
@@ -19,6 +19,8 @@ export default function Accueil() {
   const { prefs, maj } = usePrefs();
   const insets = useSafeAreaInsets();
   const [chargement, setChargement] = useState(false);
+  // Photo à reprendre (floue, sombre, coupée...) : message de l'agent, rejouable, et badge sur le gros rond.
+  const [reprise, setReprise] = useState<string | null>(null);
   const langue = prefs?.langue ?? "darija";
 
   useFocusEffect(
@@ -36,12 +38,21 @@ export default function Accueil() {
 
   async function lirePapier(source: "camera" | "galerie") {
     taire();
+    setReprise(null);
     const photo = await prendrePhoto(source);
     if (!photo) return parler(dire("photo_annulee", langue), langue);
     setChargement(true);
     parler(dire("analyse_en_cours", langue), langue);
     try {
-      memoire.dernier = await analyser(photo, langue);
+      const r = await lancerAgent(photo, langue);
+      if (__DEV__) console.log(`[agent] ${r.ms} ms, repli=${r.repli}`, r.etapes);
+      if (r.statut === "reprendre" || !r.resultat) {
+        setReprise(r.message);
+        parler(r.message, langue);
+        return;
+      }
+      memoire.dernier = r.resultat;
+      memoire.actions = r.actions;
       router.push("/resultat");
     } catch (e) {
       console.warn(e);
@@ -57,7 +68,7 @@ export default function Accueil() {
       <Galet taille={220} couleur={C.galetClair} style={{ right: -80, bottom: 160 }} />
 
       <View style={styles.haut}>
-        <Rond label={dire("aide", langue)} icone="haut-parleur" onPress={() => parler(dire("aide", langue), langue)} onDecrire={decrire} ombre={null} />
+        <Rond label={dire("aide", langue)} icone="haut-parleur" onPress={() => parler(reprise ?? dire("aide", langue), langue)} onDecrire={decrire} ombre={null} />
         <Rond label="Photo déjà prise" icone="image" onPress={() => lirePapier("galerie")} onDecrire={decrire} ombre={null} />
         <Rond label="Réglages" icone="reglages" onPress={() => router.push("/aidant")} onDecrire={decrire} ombre={null} />
       </View>
@@ -71,6 +82,11 @@ export default function Accueil() {
           <Rond label={dire("accueil", langue)} taille={286} fond={C.olivier} onPress={() => lirePapier("camera")} onDecrire={decrire} ombre={null}
             style={{ boxShadow: `0px 0px 0px 16px ${C.olivierHalo}, 0px 14px 0px 16px ${C.olivierHaloOmbre}` }}>
             <PapierQuiParle largeur={190} />
+            {reprise && (
+              <View style={styles.badgeReprise} accessible accessibilityLabel={reprise}>
+                <Icone nom="reecouter" taille={46} couleur={C.encre} epaisseur={2.6} />
+              </View>
+            )}
           </Rond>
         )}
       </View>
@@ -86,5 +102,6 @@ const styles = StyleSheet.create({
   haut: { flexDirection: "row", justifyContent: "space-between" },
   centre: { flex: 1, alignItems: "center", justifyContent: "center" },
   attente: { width: 286, height: 286, borderRadius: 143, backgroundColor: C.olivierHalo, alignItems: "center", justifyContent: "center" },
+  badgeReprise: { position: "absolute", right: -6, top: -6, width: 92, height: 92, borderRadius: 46, backgroundColor: C.soleil, alignItems: "center", justifyContent: "center", borderWidth: 6, borderColor: C.fond },
   mock: { position: "absolute", top: 50, alignSelf: "center", color: C.terracotta, fontFamily: POLICE.gras },
 });

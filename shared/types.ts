@@ -51,6 +51,7 @@ export type Rappel = {
   date_rappel: string; // ISO complet, heure de Tunis
   date_limite: string; // AAAA-MM-JJ
   statut: "prevu" | "fait" | "annule";
+  emetteur?: string; // pour reconnaître un document déjà traité (historique local envoyé à l'agent)
 };
 
 // Mémoire de conversation sur le document actif (5 derniers échanges max, jamais stockée).
@@ -58,3 +59,45 @@ export type MessageConversation = { role: "utilisateur" | "assistant"; texte: st
 
 // Proche de confiance enregistré en mode aidant.
 export type Proche = { nom: string; telephone: string }; // téléphone au format international, ex : 21612345678
+
+// ---------- Agent d'entrée (fonction "agent") ----------
+
+// Mesures de qualité calculées sur le téléphone, sans IA, sur une vignette de 512 px.
+export type Qualite = {
+  nettete: number; // variance du laplacien (plus c'est haut, plus c'est net)
+  luminosite: number; // moyenne de 0 (noir) à 255 (blanc)
+};
+
+// Résumé de l'historique local (rappels déjà programmés). Jamais stocké côté serveur.
+export type EntreeHistorique = { emetteur: string; date_limite: string };
+
+export type RequeteAgent = RequeteAnalyse & {
+  qualite?: Qualite;
+  historique?: EntreeHistorique[];
+};
+
+export type MotifReprise = "floue" | "sombre" | "coupee" | "pas_document" | "page_manquante";
+
+// Actions proposées par l'agent. Aucune n'est exécutée sans le ✓ de l'utilisateur.
+export type ActionProposee =
+  | {
+      type: "rappel";
+      strategie: "renforcee" | "simple";
+      date_limite: string; // AAAA-MM-JJ
+      dates: string[]; // jours de rappel AAAA-MM-JJ (9 h côté app). Vide si deja_programme
+      deja_programme: boolean;
+      raison: string; // une phrase courte dans la langue choisie, sans chiffre
+    }
+  | { type: "appel"; numero: string; qui: string; raison: string }
+  | { type: "partage"; raison: string };
+
+export type ReponseAgent = {
+  statut: "ok" | "reprendre";
+  motif?: MotifReprise; // si statut = "reprendre"
+  message: string; // texte à lire à voix haute (résumé vérifié, ou demande de reprise)
+  resultat?: ReponseAnalyse; // si statut = "ok"
+  actions: ActionProposee[];
+  etapes: string[]; // trace courte des outils appelés, pour le débogage et la démo
+  ms: number;
+  repli: boolean; // true si l'agent a échoué et que l'analyse simple a pris le relais
+};

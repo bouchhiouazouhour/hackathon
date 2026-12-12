@@ -38,6 +38,10 @@ export default function Resultat() {
   const montant = montantPrincipal(a);
   const limite = dateLimite(a);
   const numero = a.numeros[0];
+  // Halo jaune sur les actions que l'agent propose (l'utilisateur décide toujours).
+  const propose = (t: "rappel" | "appel" | "partage") =>
+    memoire.actions.some((x) => x.type === t && !(x.type === "rappel" && x.deja_programme))
+      ? { boxShadow: `0px 0px 0px 6px ${C.soleil}` } : undefined;
   const confirmer = (action: "rappel" | "appel" | "proche") => {
     taire();
     router.push({ pathname: "/confirmer", params: { action } });
@@ -95,9 +99,9 @@ export default function Resultat() {
 
       <View style={styles.actions}>
         <Rond label="Réécouter" icone="reecouter" taille={72} onPress={() => parler(texteLu, langue)} onDecrire={decrire} />
-        <Rond label="Me rappeler" icone="cloche" taille={72} fond={C.bleu} couleur={C.blanc} desactive={!limite} onPress={() => confirmer("rappel")} onDecrire={decrire} />
-        <Rond label="Appeler" icone="telephone" taille={72} fond={C.olivier} couleur={C.blanc} desactive={!numero} onPress={() => confirmer("appel")} onDecrire={decrire} />
-        <Rond label="Envoyer à un proche" icone="proche" taille={72} fond={C.soleil} onPress={() => confirmer("proche")} onDecrire={decrire} />
+        <Rond label="Me rappeler" icone="cloche" taille={72} fond={C.bleu} couleur={C.blanc} desactive={!limite} onPress={() => confirmer("rappel")} onDecrire={decrire} style={propose("rappel")} />
+        <Rond label="Appeler" icone="telephone" taille={72} fond={C.olivier} couleur={C.blanc} desactive={!numero} onPress={() => confirmer("appel")} onDecrire={decrire} style={propose("appel")} />
+        <Rond label="Envoyer à un proche" icone="proche" taille={72} fond={C.soleil} onPress={() => confirmer("proche")} onDecrire={decrire} style={propose("partage") && { boxShadow: `0px 0px 0px 6px ${C.bleu}` }} />
       </View>
     </View>
   );

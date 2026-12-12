@@ -111,7 +111,7 @@ Règles :
 - N'invente jamais une date, un montant ou un numéro. Si ce n'est pas lisible, ne le mets pas et baisse "confiance".
 - Recopie les dates et montants tels qu'ils sont écrits dans "texte_original".
 - Le champ "resume" est écrit ${LANGUES[langue]}, en 3 phrases maximum, sans jargon : ce que c'est, combien, avant quand.
-- Dans "resume", écris les montants et les dates en chiffres (ex : 85.400 دينار, 15/01/2027), jamais en lettres.
+- Dans "resume", écris les montants et les dates en chiffres (ex : 85.400 et 15/01/2027), jamais en lettres, avec le nom de la monnaie dans la langue du résumé.
 - Chaque nombre cité dans "resume" doit aussi figurer dans "montants", "dates", "numeros" ou "autres_chiffres".
 - Si la photo n'est pas un document ou est illisible, dis-le dans "resume" et mets "confiance" sous 0.3.`;
 }

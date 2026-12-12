@@ -11,7 +11,7 @@ import { memoire } from "@/lib/analyse";
 import { usePrefs } from "@/lib/prefs-context";
 import { parler, taire } from "@/lib/voix";
 import { dire } from "@/lib/phrases";
-import { dateLimite, datesProposees, preparerNotifications, programmerRappels } from "@/lib/rappels";
+import { dateLimite, datesDepuisJours, datesProposees, preparerNotifications, programmerRappels } from "@/lib/rappels";
 import { C, POLICE } from "@/theme";
 
 const DEMO = process.env.EXPO_PUBLIC_DEMO === "1"; // rappel dans 30 s pour la démo
@@ -25,14 +25,22 @@ export default function Confirmer() {
   const [fait, setFait] = useState(false);
   const langue = prefs?.langue ?? "darija";
   const a = memoire.dernier?.analyse;
-  const limite = a ? dateLimite(a) : null;
-  const numero = a?.numeros[0];
+  // Propositions de l'agent (dates de rappel choisies selon l'enjeu, numéro utile, partage conseillé).
+  const pRappel = memoire.actions.find((x) => x.type === "rappel");
+  const pAppel = memoire.actions.find((x) => x.type === "appel");
+  const pPartage = memoire.actions.find((x) => x.type === "partage");
+  const limite = a ? (pRappel && a.dates.find((d) => d.date === pRappel.date_limite)) || dateLimite(a) : null;
+  const deja = !!pRappel?.deja_programme;
+  const numero = (pAppel && a?.numeros.find((n) => n.numero === pAppel.numero)) || a?.numeros[0];
   const proche = prefs?.proche ?? null;
+  const raison = action === "rappel" ? pRappel?.raison : action === "appel" ? pAppel?.raison : pPartage?.raison;
 
-  const question =
-    action === "rappel" ? dire(limite ? "rappel_propose" : "pas_de_date", langue)
+  const question = [
+    action === "rappel" ? dire(!limite ? "pas_de_date" : deja ? "rappel_deja" : "rappel_propose", langue)
     : action === "appel" ? dire("appel", langue)
-    : dire(proche ? "proche" : "pas_de_proche", langue);
+    : dire(proche ? "proche" : "pas_de_proche", langue),
+    deja ? "" : raison ?? "",
+  ].filter(Boolean).join(" ");
 
   useEffect(() => {
     parler(question, langue);
@@ -40,12 +48,14 @@ export default function Confirmer() {
   }, [question, langue]);
 
   if (!a) return <Redirect href="/" />;
-  const possible = action === "rappel" ? !!limite : action === "appel" ? !!numero : !!proche;
+  const possible = action === "rappel" ? !!limite && !deja : action === "appel" ? !!numero : !!proche;
 
   async function oui() {
     if (action === "rappel" && limite) {
       if (!(await preparerNotifications())) return parler("Notifications refusées.", langue);
-      await programmerRappels(a!, datesProposees(a!, limite.date, DEMO), langue);
+      const dates = DEMO ? datesDepuisJours([], true)
+        : pRappel?.dates.length ? datesDepuisJours(pRappel.dates) : datesProposees(a!, limite.date);
+      await programmerRappels(a!, dates, langue, limite.date);
       setFait(true);
       parler(dire("rappel_cree", langue), langue, () => router.back());
     } else if (action === "appel" && numero) {
@@ -84,7 +94,7 @@ export default function Confirmer() {
             </View>
           )}
           <View style={styles.badge}>
-            <Icone nom={fait ? "oui" : action === "rappel" ? "cloche" : action === "appel" ? "telephone" : "proche"} taille={44} epaisseur={fait ? 3.5 : 2.4} />
+            <Icone nom={fait || deja ? "oui" : action === "rappel" ? "cloche" : action === "appel" ? "telephone" : "proche"} taille={44} epaisseur={fait ? 3.5 : 2.4} />
           </View>
         </View>
         <Rond label="Réécouter la question" icone="haut-parleur" onPress={() => parler(question, langue)} onDecrire={decrire} ombre={null} style={{ marginTop: 34 }} />

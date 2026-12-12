@@ -9,6 +9,7 @@ type Cle =
   | "erreur_reseau"
   | "rappel_propose"
   | "rappel_cree"
+  | "rappel_deja"
   | "pas_de_date"
   | "appel"
   | "proche"
@@ -47,6 +48,11 @@ export const PHRASES: Record<Cle, Record<Langue, string>> = {
     darija: "نحب نفكّرك قبل آخر أجل. اضغط على الزر الأخضر باش تقبل.",
     ar: "أريد أن أذكرك قبل آخر أجل. اضغط على الزر الأخضر للموافقة.",
     fr: "Je peux te le rappeler avant la date limite. Appuie sur le bouton vert pour accepter.",
+  },
+  rappel_deja: {
+    darija: "الرابل هاذا راهو محطوط من قبل. ما يلزمكش تعاود.",
+    ar: "هذا التذكير مبرمج من قبل. لا داعي لإعادته.",
+    fr: "Ce rappel est déjà programmé. Pas besoin de recommencer.",
   },
   rappel_cree: {
     darija: "باهي، باش نفكّرك.",

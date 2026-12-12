@@ -35,14 +35,25 @@ export function datesProposees(a: Analyse, limite: string, demo = false): Date[]
   return ecarts.map(jour).filter((dt) => dt.getTime() > Date.now());
 }
 
+// Jours choisis par l'agent (AAAA-MM-JJ) -> rappels à 9 h, seulement dans le futur.
+export function datesDepuisJours(jours: string[], demo = false): Date[] {
+  if (demo) return [new Date(Date.now() + 30_000)];
+  return jours
+    .map((j) => {
+      const [y, m, d] = j.split("-").map(Number);
+      return new Date(y, m - 1, d, 9, 0, 0);
+    })
+    .filter((dt) => dt.getTime() > Date.now());
+}
+
 const TEXTE: Record<Langue, (quoi: string, limite: string) => string> = {
   darija: (quoi, limite) => `تفكير: ${quoi}. آخر أجل ${limite}.`,
   ar: (quoi, limite) => `تذكير: ${quoi}. آخر أجل ${limite}.`,
   fr: (quoi, limite) => `Rappel : ${quoi}. Date limite le ${limite}.`,
 };
 
-export async function programmerRappels(a: Analyse, dates: Date[], langue: Langue): Promise<Rappel[]> {
-  const limite = dateLimite(a);
+export async function programmerRappels(a: Analyse, dates: Date[], langue: Langue, limiteIso?: string): Promise<Rappel[]> {
+  const limite = (limiteIso && a.dates.find((d) => d.date === limiteIso)) || dateLimite(a);
   if (!limite) return [];
   const [y, m, d] = limite.date.split("-");
   const limiteLue = `${d}/${m}/${y}`;
@@ -54,7 +65,7 @@ export async function programmerRappels(a: Analyse, dates: Date[], langue: Langu
       content: { title: "⏰ " + (a.emetteur || "Rappel"), body: message, data: { message, langue } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: dt, channelId: CANAL },
     });
-    crees.push({ id, titre: a.emetteur || "Rappel", message, date_rappel: dt.toISOString(), date_limite: limite.date, statut: "prevu" });
+    crees.push({ id, titre: a.emetteur || "Rappel", message, date_rappel: dt.toISOString(), date_limite: limite.date, statut: "prevu", emetteur: a.emetteur });
   }
   await ajouterRappels(crees);
   return crees;
