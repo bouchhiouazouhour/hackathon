@@ -14,7 +14,6 @@ import { dire } from "@/lib/phrases";
 import { dateLimite, datesDepuisJours, datesProposees, preparerNotifications, programmerRappels } from "@/lib/rappels";
 import { C, POLICE } from "@/theme";
 
-const DEMO = process.env.EXPO_PUBLIC_DEMO === "1"; // rappel dans 30 s pour la démo
 
 type Action = "rappel" | "appel" | "proche";
 
@@ -30,7 +29,8 @@ export default function Confirmer() {
   const pAppel = memoire.actions.find((x) => x.type === "appel");
   const pPartage = memoire.actions.find((x) => x.type === "partage");
   const limite = a ? (pRappel && a.dates.find((d) => d.date === pRappel.date_limite)) || dateLimite(a) : null;
-  const deja = !!pRappel?.deja_programme;
+  const demo = !!prefs?.mode_demo; // réglage aidant : rappel 10 s après le ✓
+  const deja = !!pRappel?.deja_programme && !demo;
   const numero = (pAppel && a?.numeros.find((n) => n.numero === pAppel.numero)) || a?.numeros[0];
   const proche = prefs?.proche ?? null;
   const raison = action === "rappel" ? pRappel?.raison : action === "appel" ? pAppel?.raison : pPartage?.raison;
@@ -53,7 +53,7 @@ export default function Confirmer() {
   async function oui() {
     if (action === "rappel" && limite) {
       if (!(await preparerNotifications())) return parler("Notifications refusées.", langue);
-      const dates = DEMO ? datesDepuisJours([], true)
+      const dates = demo ? datesDepuisJours([], true)
         : pRappel?.dates.length ? datesDepuisJours(pRappel.dates) : datesProposees(a!, limite.date);
       await programmerRappels(a!, dates, langue, limite.date, memoire.docId);
       setFait(true);

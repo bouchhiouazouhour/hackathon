@@ -68,9 +68,11 @@ export async function analyser(photo: Photo, langue: Langue): Promise<ReponseAna
 // Historique local envoyé à l'agent : rappels encore prévus (émetteur + date limite). Rien d'autre ne sort du téléphone.
 async function historique(): Promise<EntreeHistorique[]> {
   const aujourdHui = new Date().toISOString().slice(0, 10);
+  const maintenant = new Date().toISOString();
   const vus = new Map<string, EntreeHistorique>();
   for (const r of await lireRappels()) {
-    if (r.statut !== "prevu" || r.date_limite < aujourdHui) continue;
+    // Seuls les rappels encore à venir comptent (un rappel de démo déjà sonné ne bloque pas le suivant).
+    if (r.statut !== "prevu" || r.date_limite < aujourdHui || r.date_rappel <= maintenant) continue;
     const emetteur = r.emetteur ?? r.titre;
     vus.set(`${emetteur}|${r.date_limite}`, { emetteur, date_limite: r.date_limite });
   }

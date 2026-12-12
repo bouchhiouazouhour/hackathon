@@ -6,6 +6,7 @@ import type { Analyse, Langue, Rappel } from "@shared/types";
 import { ajouterRappels, ecrireRappels, lireRappels } from "./stockage";
 
 const CANAL = "rappels";
+export const DELAI_DEMO_MS = 10_000; // mode démo : le rappel sonne 10 s après le ✓
 
 export async function preparerNotifications(): Promise<boolean> {
   if (Platform.OS === "android") {
@@ -28,7 +29,7 @@ export function dateLimite(a: Analyse): { date: string; quoi: string } | null {
 // Calendrier choisi selon l'enjeu : J-3, J-1 et le jour J si importance haute ou piège ; sinon J-1 seulement.
 // Heure : 9 h du matin (heure du téléphone, supposé à l'heure de Tunis).
 export function datesProposees(a: Analyse, limite: string, demo = false): Date[] {
-  if (demo) return [new Date(Date.now() + 30_000)]; // mode démo : rappel dans 30 secondes
+  if (demo) return [new Date(Date.now() + DELAI_DEMO_MS)];
   const [y, m, d] = limite.split("-").map(Number);
   const jour = (decalage: number) => new Date(y, m - 1, d - decalage, 9, 0, 0);
   const ecarts = a.importance === "haute" || a.pieges.length > 0 ? [3, 1, 0] : [1];
@@ -37,7 +38,7 @@ export function datesProposees(a: Analyse, limite: string, demo = false): Date[]
 
 // Jours choisis par l'agent (AAAA-MM-JJ) -> rappels à 9 h, seulement dans le futur.
 export function datesDepuisJours(jours: string[], demo = false): Date[] {
-  if (demo) return [new Date(Date.now() + 30_000)];
+  if (demo) return [new Date(Date.now() + DELAI_DEMO_MS)];
   return jours
     .map((j) => {
       const [y, m, d] = j.split("-").map(Number);

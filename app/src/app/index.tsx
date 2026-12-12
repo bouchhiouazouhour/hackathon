@@ -95,7 +95,7 @@ export default function Accueil() {
       </View>
 
       <PastillesLangue langue={langue} onChoisir={choisirLangue} />
-      {MODE_MOCK && <Text style={styles.mock}>MOCK</Text>}
+      {(MODE_MOCK || prefs.mode_demo) && <Text style={styles.mock}>{[MODE_MOCK && "MOCK", prefs.mode_demo && "DÉMO 10 s"].filter(Boolean).join(" · ")}</Text>}
     </View>
   );
 }

@@ -14,6 +14,7 @@ export default function Aidant() {
   const [tel, setTel] = useState("");
   const [langue, setLangue] = useState<Langue>("darija");
   const [texte, setTexte] = useState(false);
+  const [demo, setDemo] = useState(false);
 
   useEffect(() => {
     taire();
@@ -22,13 +23,14 @@ export default function Aidant() {
     setTel(prefs.proche?.telephone ?? "");
     setLangue(prefs.langue);
     setTexte(prefs.afficher_texte);
+    setDemo(prefs.mode_demo);
   }, [prefs]);
 
   async function enregistrer() {
     const chiffres = tel.replace(/\D/g, "");
     const international = chiffres.length === 8 ? "216" + chiffres : chiffres;
     if (chiffres && international.length < 10) return Alert.alert("Numéro invalide", "Exemple : 22 123 456");
-    await maj({ langue, afficher_texte: texte, proche: chiffres ? { nom: nom.trim() || "Proche", telephone: international } : null });
+    await maj({ langue, afficher_texte: texte, mode_demo: demo, proche: chiffres ? { nom: nom.trim() || "Proche", telephone: international } : null });
     router.replace("/");
   }
 
@@ -63,6 +65,11 @@ export default function Aidant() {
       <View style={styles.ligneOption}>
         <Text style={[styles.label, { flex: 1, marginTop: 0 }]}>Afficher aussi le texte du résumé</Text>
         <Switch value={texte} onValueChange={setTexte} trackColor={{ true: C.olivier }} />
+      </View>
+
+      <View style={styles.ligneOption}>
+        <Text style={[styles.label, { flex: 1, marginTop: 0 }]}>Mode démo : le rappel sonne 10 secondes après le ✓ (pour la présentation)</Text>
+        <Switch value={demo} onValueChange={setDemo} trackColor={{ true: C.terracotta }} />
       </View>
 
       <Text style={styles.label}>Personne de confiance (WhatsApp)</Text>
