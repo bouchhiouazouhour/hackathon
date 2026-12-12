@@ -1,24 +1,30 @@
-// Résultat : l'app lit le résumé, puis propose des actions. Rien n'est fait sans un appui de l'utilisateur.
-import { useEffect, useState } from "react";
-import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+// Résultat Galet : aucun mot, seulement des chiffres et des icônes. L'app lit le résumé en arrivant.
+// Chaque action ouvre l'écran de confirmation : rien n'est fait sans un « oui ».
+import { useEffect } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, router } from "expo-router";
-import { GrosBouton } from "@/components/gros-bouton";
+import type { Analyse } from "@shared/types";
+import { Rond } from "@/components/rond";
+import { Icone } from "@/components/icones";
+import { Calendrier, CarteMontant, CartePiege, iconeType } from "@/components/cartes";
 import { memoire } from "@/lib/analyse";
 import { usePrefs } from "@/lib/prefs-context";
-import { parler, taire } from "@/lib/voix";
-import { dire } from "@/lib/phrases";
-import { dateLimite, datesProposees, preparerNotifications, programmerRappels } from "@/lib/rappels";
+import { parler, taire, useParlant } from "@/lib/voix";
+import { dateLimite } from "@/lib/rappels";
+import { C, POLICE, ombre } from "@/theme";
 
-const DEMO = process.env.EXPO_PUBLIC_DEMO === "1"; // rappel dans 30 s pour la démo
+// Le montant à mettre en avant : celui « à payer » s'il existe, sinon le premier.
+function montantPrincipal(a: Analyse) {
+  return a.montants.find((m) => /payer|total|net/i.test(m.pourquoi)) ?? a.montants[0] ?? null;
+}
 
 export default function Resultat() {
   const { prefs } = usePrefs();
+  const insets = useSafeAreaInsets();
+  const parlant = useParlant();
   const langue = prefs?.langue ?? "darija";
-  const r = memoire.dernier;
-  const [etapeRappel, setEtapeRappel] = useState<"rien" | "propose" | "fait">("rien");
-
-  const a = r?.analyse;
-  // Le résumé, puis les pièges : ce que l'utilisateur entend en arrivant.
+  const a = memoire.dernier?.analyse;
   const texteLu = a ? [a.resume, ...a.pieges].join(" ") : "";
 
   useEffect(() => {
@@ -26,77 +32,85 @@ export default function Resultat() {
     return () => taire();
   }, [texteLu, langue]);
 
-  if (!r || !a) return <Redirect href="/" />;
+  if (!a) return <Redirect href="/" />;
 
   const decrire = (t: string) => parler(t, langue);
+  const montant = montantPrincipal(a);
   const limite = dateLimite(a);
   const numero = a.numeros[0];
-  const proche = prefs?.proche ?? null;
-
-  async function rappel() {
-    if (!limite) return parler(dire("pas_de_date", langue), langue);
-    if (etapeRappel === "rien") {
-      setEtapeRappel("propose");
-      return parler(dire("rappel_propose", langue), langue);
-    }
-    // Deuxième appui = confirmation.
-    if (!(await preparerNotifications())) return parler("Notifications refusées.", langue);
-    const crees = await programmerRappels(a!, datesProposees(a!, limite.date, DEMO), langue);
-    setEtapeRappel("fait");
-    parler(dire("rappel_cree", langue) + (crees.length > 1 ? ` (${crees.length})` : ""), langue);
-  }
-
-  function appeler() {
-    if (!numero) return;
-    parler(dire("appel", langue), langue, () => Linking.openURL(`tel:${numero.numero}`));
-  }
-
-  function partager() {
-    if (!proche) return parler(dire("pas_de_proche", langue), langue);
-    const message = `${a!.resume}\n\n(Message préparé par l'app, envoyé par moi.)`;
-    parler(dire("proche", langue), langue, () =>
-      Linking.openURL(`https://wa.me/${proche.telephone}?text=${encodeURIComponent(message)}`),
-    );
-  }
-
-  const couleurImportance = { faible: "#1a8f3c", moyenne: "#e07a00", haute: "#c62828" }[a.importance];
+  const confirmer = (action: "rappel" | "appel" | "proche") => {
+    taire();
+    router.push({ pathname: "/confirmer", params: { action } });
+  };
 
   return (
-    <ScrollView contentContainerStyle={styles.page}>
-      <View style={[styles.carte, { borderColor: couleurImportance }]}>
-        <Text style={styles.resume}>{a.resume}</Text>
-        {a.pieges.map((p, i) => (
-          <Text key={i} style={styles.piege}>⚠️ {p}</Text>
-        ))}
-        {a.confiance < 0.6 && <Text style={styles.piege}>❔ Lecture incertaine : vérifier avec un proche.</Text>}
+    <View style={[styles.page, { paddingTop: insets.top + 22, paddingBottom: insets.bottom + 16 }]}>
+      <View style={styles.entete}>
+        <Rond label="Retour" icone="retour" onPress={() => router.replace("/")} onDecrire={decrire} ombre={null} />
+        <View accessible accessibilityRole="image" accessibilityLabel={a.emetteur || a.type} style={styles.pastilleType}>
+          <Icone nom={iconeType(a)} taille={34} />
+        </View>
+        <Rond label={parlant ? "Pause" : "Écouter"} onPress={() => (parlant ? taire() : parler(texteLu, langue))} onDecrire={decrire}
+          fond={C.olivier} ombre={null} style={{ marginLeft: "auto", width: 128, borderRadius: 32 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Icone nom={parlant ? "pause" : "play"} taille={26} couleur={C.blanc} />
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              {[14, 26, 18, 30, 12].map((h, i) => (
+                <View key={i} style={{ width: 5, height: parlant ? h : 8, backgroundColor: C.blanc, borderRadius: 3 }} />
+              ))}
+            </View>
+          </View>
+        </Rond>
       </View>
 
-      <GrosBouton icone="🔊" label="Réécouter" description="Réécouter" couleur="orange" onPress={() => parler(texteLu, langue)} onDecrire={decrire} />
-      <GrosBouton
-        icone={etapeRappel === "fait" ? "✅" : "⏰"}
-        label={etapeRappel === "propose" ? "Oui, me le rappeler" : etapeRappel === "fait" ? "Rappel créé" : "Rappel"}
-        description={dire("rappel_propose", langue)}
-        couleur="vert"
-        desactive={!limite || etapeRappel === "fait"}
-        onPress={rappel}
-        onDecrire={decrire}
-      />
-      {numero && (
-        <GrosBouton icone="📞" label={`Appeler ${numero.qui}`} description={dire("appel", langue)} couleur="bleu" onPress={appeler} onDecrire={decrire} />
-      )}
-      {(a.proposer_proche || proche) && (
-        <GrosBouton icone="💬" label={proche ? `Envoyer à ${proche.nom}` : "Prévenir un proche"} description={dire("proche", langue)} couleur="bleu" onPress={partager} onDecrire={decrire} />
-      )}
-      <GrosBouton icone="📷" label="Autre papier" description={dire("accueil", langue)} couleur="gris" onPress={() => router.replace("/")} onDecrire={decrire} />
-      <Text style={styles.mention}>Aide à la compréhension, pas un conseil juridique ou médical.</Text>
-    </ScrollView>
+      <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
+        {montant && <CarteMontant m={montant} />}
+
+        {(limite || a.pieges.length > 0) && (
+          <View style={{ flexDirection: "row", gap: 14, alignItems: "stretch" }}>
+            {limite && (
+              <View style={[styles.carte, ombre()]}>
+                <Calendrier iso={limite.date} label={limite.quoi} />
+              </View>
+            )}
+            {a.pieges.length > 0 && <CartePiege label={a.pieges.join(". ")} />}
+          </View>
+        )}
+
+        {a.confiance < 0.6 && (
+          <View accessible accessibilityRole="image" accessibilityLabel="Lecture incertaine, montre ce papier à un proche"
+            style={[styles.doute, ombre()]}>
+            <Icone nom="attention" taille={36} couleur={C.terracotta} />
+            <Icone nom="proche" taille={36} couleur={C.bleu} />
+          </View>
+        )}
+
+        {prefs?.afficher_texte && (
+          <View style={[styles.texte, ombre()]}>
+            <Text style={styles.resume}>{a.resume}</Text>
+            {a.pieges.map((p, i) => <Text key={i} style={styles.piege}>⚠ {p}</Text>)}
+          </View>
+        )}
+      </ScrollView>
+
+      <View style={styles.actions}>
+        <Rond label="Réécouter" icone="reecouter" taille={72} onPress={() => parler(texteLu, langue)} onDecrire={decrire} />
+        <Rond label="Me rappeler" icone="cloche" taille={72} fond={C.bleu} couleur={C.blanc} desactive={!limite} onPress={() => confirmer("rappel")} onDecrire={decrire} />
+        <Rond label="Appeler" icone="telephone" taille={72} fond={C.olivier} couleur={C.blanc} desactive={!numero} onPress={() => confirmer("appel")} onDecrire={decrire} />
+        <Rond label="Envoyer à un proche" icone="proche" taille={72} fond={C.soleil} onPress={() => confirmer("proche")} onDecrire={decrire} />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 20, paddingTop: 56, gap: 14 },
-  carte: { backgroundColor: "white", borderRadius: 20, borderWidth: 4, padding: 16, gap: 10 },
-  resume: { fontSize: 22, lineHeight: 34, writingDirection: "auto" },
-  piege: { fontSize: 17, color: "#8a1c1c" },
-  mention: { fontSize: 12, color: "#777", textAlign: "center", marginTop: 8 },
+  page: { flex: 1, paddingHorizontal: 22, gap: 16, backgroundColor: C.fond },
+  entete: { flexDirection: "row", alignItems: "center", gap: 12 },
+  pastilleType: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.soleil, alignItems: "center", justifyContent: "center" },
+  carte: { backgroundColor: C.blanc, borderRadius: 32, padding: 14, alignItems: "center", justifyContent: "center" },
+  doute: { backgroundColor: C.blanc, borderRadius: 32, padding: 14, flexDirection: "row", justifyContent: "center", gap: 18 },
+  texte: { backgroundColor: C.blanc, borderRadius: 28, padding: 18, gap: 8 },
+  resume: { fontFamily: POLICE.normal, fontSize: 20, lineHeight: 32, color: C.encre, writingDirection: "auto" },
+  piege: { fontFamily: POLICE.demi, fontSize: 16, color: C.terracotta },
+  actions: { flexDirection: "row", justifyContent: "space-between" },
 });

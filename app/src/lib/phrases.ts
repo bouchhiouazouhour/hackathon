@@ -18,9 +18,9 @@ type Cle =
 export const PHRASES: Record<Cle, Record<Langue, string>> = {
   bienvenue: {
     darija:
-      "مرحبا بيك. هاذا التطبيق يقرالك أوراقك ويفسرهالك. اضغط على الزر الأخضر الكبير لتحت باش تبدا وحدك. ولا الزر الأزرق كان عندك شكون يعاونك.",
-    ar: "مرحبا بك. هذا التطبيق يقرأ أوراقك ويشرحها لك. اضغط على الزر الأخضر الكبير في الأسفل لتبدأ وحدك. أو الزر الأزرق إذا كان معك شخص يساعدك.",
-    fr: "Bienvenue. Cette application lit tes papiers et te les explique. Appuie sur le grand bouton vert en bas pour commencer seul. Ou sur le bouton bleu si quelqu'un t'aide.",
+      "مرحبا بيك. هاذا التطبيق يقرالك أوراقك ويفسرهالك. اضغط على الدورة الخضراء الكبيرة في الوسط باش تبدا. كان عندك شكون يعاونك، اضغط على الدورة الزرقاء الفوق.",
+    ar: "مرحبا بك. هذا التطبيق يقرأ أوراقك ويشرحها لك. اضغط على الدائرة الخضراء الكبيرة في الوسط لتبدأ. إذا كان معك شخص يساعدك، اضغط على الدائرة الزرقاء في الأعلى.",
+    fr: "Bienvenue. Cette application lit tes papiers et te les explique. Appuie sur le grand rond vert au milieu pour commencer. Si quelqu'un t'aide, appuie sur le rond bleu en haut.",
   },
   accueil: {
     darija: "اضغط على الزر الأخضر الكبير باش تصوّر ورقة.",

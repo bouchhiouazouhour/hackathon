@@ -4,8 +4,9 @@ import type { Langue, Proche, Rappel } from "@shared/types";
 
 const CLES = { prefs: "prefs-v1", rappels: "rappels-v1" };
 
-export type Prefs = { onboarding_fait: boolean; langue: Langue; proche: Proche | null };
-const PREFS_DEFAUT: Prefs = { onboarding_fait: false, langue: "darija", proche: null };
+// afficher_texte : option des réglages. Par défaut, le résumé n'est pas écrit à l'écran (écrans sans mots).
+export type Prefs = { onboarding_fait: boolean; langue: Langue; proche: Proche | null; afficher_texte: boolean };
+const PREFS_DEFAUT: Prefs = { onboarding_fait: false, langue: "darija", proche: null, afficher_texte: false };
 
 async function lire<T>(cle: string, defaut: T): Promise<T> {
   try {
