@@ -1,0 +1,31 @@
+{
+  "name": "test-claude",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "expo": "~58.1.3",
+    "expo-constants": "~58.0.16",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
+    "expo-speech": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "concurrently": "^10.1.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "server": "node --env-file=.env server/index.mjs",
+    "dev": "concurrently -n serveur,expo -c green,blue \"npm run server\" \"expo start\"",
+    "dev:tunnel": "concurrently -n serveur,expo -c green,blue \"npm run server\" \"expo start --tunnel\""
+  },
+  "private": true
+}
