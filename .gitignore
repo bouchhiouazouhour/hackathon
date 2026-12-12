@@ -1,0 +1,10 @@
+node_modules/
+# secrets : ne jamais committer
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+# photos de test réelles (données personnelles)
+test-docs/

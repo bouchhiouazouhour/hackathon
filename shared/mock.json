@@ -1,0 +1,24 @@
+{
+  "analyse": {
+    "type": "facture",
+    "emetteur": "STEG",
+    "resume": "هاذي فاتورة الضو متاع الستاغ. لازمك تخلص 85.400 دينار. آخر أجل للخلاص هو 15 جانفي 2027.",
+    "importance": "haute",
+    "dates": [
+      { "date": "2027-01-15", "quoi": "date limite de paiement", "texte_original": "15/01/2027" }
+    ],
+    "numeros": [
+      { "numero": "70000000", "qui": "service client (numéro fictif du mock)" }
+    ],
+    "montants": [
+      { "valeur": 85.4, "devise": "TND", "pourquoi": "montant à payer", "texte_original": "85,400 DT" }
+    ],
+    "autres_chiffres": [],
+    "pieges": ["Après la date limite, des pénalités de retard peuvent s'ajouter et le courant peut être coupé."],
+    "proposer_proche": true,
+    "confiance": 0.9
+  },
+  "verification": { "resume_remplace": false, "chiffres_inconnus": [], "avertissements": [] },
+  "modele": "mock",
+  "ms": 0
+}

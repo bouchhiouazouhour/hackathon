@@ -1,0 +1,6 @@
+# Configuration minimale du projet Supabase (li? au projet hackathon-dauphine, ref bhbazvitchglvllpwxzp).
+project_id = "hackathon-dauphine"
+
+[functions.analyse]
+# Pas de JWT : la fonction v?rifie elle-m?me l'en-t?te x-app-secret.
+verify_jwt = false
