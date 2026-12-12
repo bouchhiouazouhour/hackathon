@@ -52,6 +52,7 @@ export type Rappel = {
   date_limite: string; // AAAA-MM-JJ
   statut: "prevu" | "fait" | "annule";
   emetteur?: string; // pour reconnaître un document déjà traité (historique local envoyé à l'agent)
+  document_id?: string; // identifiant du document dans l'historique local (voir app/src/lib/document-id.ts)
 };
 
 // Mémoire de conversation sur le document actif (5 derniers échanges max, jamais stockée).

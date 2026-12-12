@@ -14,7 +14,12 @@ type Cle =
   | "appel"
   | "proche"
   | "pas_de_proche"
-  | "photo_annulee";
+  | "photo_annulee"
+  | "deja_vu"
+  | "historique"
+  | "historique_vide"
+  | "rappel_annuler"
+  | "rappel_annule";
 
 export const PHRASES: Record<Cle, Record<Langue, string>> = {
   bienvenue: {
@@ -83,6 +88,31 @@ export const PHRASES: Record<Cle, Record<Langue, string>> = {
     darija: "ما صوّرتش. عاود كي تحب.",
     ar: "لم يتم التصوير. أعد المحاولة متى شئت.",
     fr: "Pas de photo. Recommence quand tu veux.",
+  },
+  deja_vu: {
+    darija: "الورقة هاذي راك صوّرتها قبل. هاو شنوّة فيها.",
+    ar: "لقد صوّرت هذه الورقة من قبل. إليك ما فيها.",
+    fr: "Tu as déjà photographié ce papier. Voici ce qu'il contient.",
+  },
+  historique: {
+    darija: "الأوراق اللي صوّرتهم قبل. اضغط على ورقة باش نعاودلك شنوّة فيها.",
+    ar: "الأوراق التي صوّرتها من قبل. اضغط على ورقة لأعيد لك ما فيها.",
+    fr: "Les papiers déjà photographiés. Appuie sur un papier pour le réécouter.",
+  },
+  historique_vide: {
+    darija: "ما فمّا حتى ورقة توّا.",
+    ar: "لا توجد أي ورقة الآن.",
+    fr: "Il n'y a encore aucun papier.",
+  },
+  rappel_annuler: {
+    darija: "تحب تبطّل الرابل هاذا؟ اضغط مرّة أخرى باش تبطّلو.",
+    ar: "هل تريد إلغاء هذا التذكير؟ اضغط مرة أخرى للإلغاء.",
+    fr: "Annuler ce rappel ? Appuie encore une fois pour l'annuler.",
+  },
+  rappel_annule: {
+    darija: "باهي، بطّلت الرابل.",
+    ar: "حسنا، تم إلغاء التذكير.",
+    fr: "D'accord, le rappel est annulé.",
   },
 };
 

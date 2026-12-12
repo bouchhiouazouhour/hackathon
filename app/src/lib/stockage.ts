@@ -1,5 +1,6 @@
 // Tout reste sur le téléphone (AsyncStorage). Rien n'est stocké sur un serveur.
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Notifications from "expo-notifications";
 import type { Langue, Proche, Rappel } from "@shared/types";
 
 const CLES = { prefs: "prefs-v1", rappels: "rappels-v1" };
@@ -37,8 +38,12 @@ export async function ajouterRappels(r: Rappel[]) {
   const tous = [...(await lireRappels()), ...r];
   await AsyncStorage.setItem(CLES.rappels, JSON.stringify(tous));
 }
+export async function ecrireRappels(r: Rappel[]) {
+  await AsyncStorage.setItem(CLES.rappels, JSON.stringify(r));
+}
 
-// Bouton "tout effacer" (vie privée).
+// Bouton "tout effacer" (vie privée) : préférences, rappels, historique, et notifications programmées.
 export async function toutEffacer() {
-  await AsyncStorage.multiRemove([CLES.prefs, CLES.rappels]);
+  await AsyncStorage.multiRemove([CLES.prefs, CLES.rappels, "historique-v1"]);
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
 }

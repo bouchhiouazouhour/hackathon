@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Récapitulatif technique de l'app</title>
+<meta name="claude:search" content="Récapitulatif technique d'une application mobile qui lit les documents à voix haute pour les personnes qui ne savent pas lire. Le lecteur y trouve un schéma d'architecture, la liste des appels aux modèles d'IA, le parcours des données et ce qui est testé ou non. Page blanche sobre, style planche scientifique, avec tableaux et schéma annoté. Fiche d'architecture, dossier technique pour un jury de hackathon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf0);--mute:light-dark(#4a5160,#a3abb8);--line:light-dark(#d9dde4,#2a303b);--soft:light-dark(#f4f6f9,#171b22);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#7cb8f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px}
+html{scroll-padding-top:72px}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:6px 0 14px;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:54px 0 12px;font-weight:700}
+h3{font-size:19px;margin:24px 0 6px}
+p,li{max-width:72ch}
+.lede{font-size:19px;color:var(--ink)}
+.meta{color:var(--mute);font-size:14px}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px 0;border-block:1px solid var(--line);margin:18px 0 8px;font-size:15px}
+nav a{color:var(--blue);text-decoration:none}nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:22px 0}
+.chiffres div{border-top:3px solid var(--blue);padding-top:8px}
+.chiffres b{display:block;font-size:34px;line-height:1.1}
+.chiffres span{color:var(--mute);font-size:14.5px}
+figure{margin:26px 0;padding:18px;background:var(--soft);border-radius:10px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{font-size:14.5px;color:var(--mute);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+.r{color:var(--red);font-weight:600}.b{color:var(--blue);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.cols>div{border-left:3px solid var(--line);padding-left:16px}
+.cols>div.llm{border-color:var(--red)}.cols>div.code{border-color:var(--blue)}
+ul{padding-left:20px}li{margin:4px 0}
+.etat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.etat h3{margin-top:0}
+.ok{border-top:4px solid var(--blue);padding-top:10px}.non{border-top:4px solid var(--red);padding-top:10px}.vis{border-top:4px dashed var(--mute);padding-top:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<p class="meta">État du dépôt au 12 décembre 2026, branche <code>backend</code>, dernier commit 26998e7. Tout ce qui suit est lu dans le code, pas dans le plan.</p>
+<h1>L'app qui lit les papiers : ce qui tourne vraiment</h1>
+<p class="lede">L'utilisateur photographie un document. Le téléphone vérifie la netteté sans IA. Un petit agent (Claude Haiku) décide quoi faire, un modèle de vision (Claude Sonnet) lit le document, puis du code vérifie chaque date, montant et numéro avant que le résumé soit lu à voix haute. L'agent propose rappel, appel ou partage. Rien ne se fait sans le ✓ de l'utilisateur, et aucun document n'est stocké sur un serveur.</p>
+
+<div class="chiffres">
+  <div><b>2 modèles</b><span>Haiku 5.5 pour décider, Sonnet 5.5 pour lire l'image</span></div>
+  <div><b>3 appels</b><span>à un LLM pour une photo nette (2 Haiku, 1 Sonnet). 1 seul si la photo est floue</span></div>
+  <div><b>6 à 7,8 s</b><span>avec l'agent, mesuré en local. 5,0 s pour l'analyse simple en local, 6,4 s en ligne</span></div>
+  <div><b>0 base de données</b><span>aucune table Supabase. Préférences et rappels restent sur le téléphone</span></div>
+</div>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#schema">Schéma</a><a href="#fait">Travail fait</a><a href="#logiciel">Architecture logicielle</a><a href="#ou">Où est l'IA</a><a href="#appels">Appels aux modèles</a><a href="#data">Données</a><a href="#ia">IA ou code</a><a href="#etat">Testé, non testé, vision</a><a href="#limites">Limites</a>
+</nav>
+
+<h2 id="schema">Le parcours d'une photo</h2>
+<figure>
+<svg viewBox="0 0 1000 520" role="img" aria-label="La photo part du téléphone vers la fonction agent sur Supabase. L'agent Haiku appelle des outils ; l'outil d'extraction envoie l'image à Claude Sonnet ; du code vérifie le résultat. La réponse revient au téléphone, qui lit le résumé et demande confirmation avant toute action.">
+<defs>
+<marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="flr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c1121f"/></marker>
+</defs>
+<g font-family="Literata, Georgia, serif" font-size="13" fill="currentColor">
+<!-- Téléphone -->
+<rect x="20" y="40" width="250" height="440" rx="22" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="145" y="30" text-anchor="middle" font-weight="700" font-size="15">Téléphone (app Expo)</text>
+<rect x="40" y="62" width="210" height="46" rx="8" fill="none" stroke="currentColor"/><text x="145" y="82" text-anchor="middle">1. Photo, réduite à 1568 px</text><text x="145" y="99" text-anchor="middle" font-size="12">JPEG qualité 0,7</text>
+<rect x="40" y="120" width="210" height="46" rx="8" fill="none" stroke="#0b4f8a" stroke-width="2"/><text x="145" y="140" text-anchor="middle">2. Netteté et luminosité</text><text x="145" y="157" text-anchor="middle" font-size="12">code, vignette 512 px, sans IA</text>
+<rect x="40" y="178" width="210" height="46" rx="8" fill="none" stroke="currentColor"/><text x="145" y="198" text-anchor="middle">3. Historique des rappels</text><text x="145" y="215" text-anchor="middle" font-size="12">émetteur + date limite</text>
+<rect x="40" y="300" width="210" height="46" rx="8" fill="none" stroke="currentColor"/><text x="145" y="320" text-anchor="middle">6. Résumé lu à voix haute</text><text x="145" y="337" text-anchor="middle" font-size="12">synthèse vocale du téléphone</text>
+<rect x="40" y="358" width="210" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><text x="145" y="378" text-anchor="middle">7. Écran ✓ ou ✗</text><text x="145" y="395" text-anchor="middle" font-size="12">l'utilisateur décide</text>
+<rect x="40" y="416" width="210" height="46" rx="8" fill="none" stroke="currentColor"/><text x="145" y="436" text-anchor="middle">8. Rappel local, tel:, WhatsApp</text><text x="145" y="453" text-anchor="middle" font-size="12">exécuté seulement après ✓</text>
+<line x1="145" y1="346" x2="145" y2="356" stroke="currentColor" marker-end="url(#fl)"/>
+<line x1="145" y1="404" x2="145" y2="414" stroke="currentColor" marker-end="url(#fl)"/>
+<!-- Supabase -->
+<rect x="330" y="40" width="440" height="440" rx="14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="550" y="30" text-anchor="middle" font-weight="700" font-size="15">Supabase Edge Function « agent »</text>
+<rect x="355" y="70" width="390" height="70" rx="10" fill="none" stroke="#c1121f" stroke-width="2"/>
+<text x="550" y="96" text-anchor="middle" font-weight="700">Agent : Claude Haiku 5.5</text>
+<text x="550" y="116" text-anchor="middle" font-size="12">boucle d'outils, 4 étapes au plus, ne voit jamais l'image</text>
+<text x="550" y="132" text-anchor="middle" font-size="12">tour 1 : qualité + extraction · tour 2 : propositions</text>
+<!-- outils -->
+<g font-size="12">
+<rect x="355" y="170" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="415" y="194" text-anchor="middle">check_image_quality</text>
+<rect x="490" y="170" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="550" y="194" text-anchor="middle">extract_document_data</text>
+<rect x="625" y="170" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="685" y="194" text-anchor="middle">ask_retake</text>
+<rect x="355" y="370" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="415" y="394" text-anchor="middle">propose_reminders</text>
+<rect x="490" y="370" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="550" y="394" text-anchor="middle">propose_call</text>
+<rect x="625" y="370" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="685" y="394" text-anchor="middle">propose_share</text>
+</g>
+<line x1="550" y1="140" x2="550" y2="168" stroke="#c1121f" marker-end="url(#flr)"/>
+<line x1="450" y1="140" x2="420" y2="168" stroke="#c1121f" marker-end="url(#flr)"/>
+<line x1="650" y1="140" x2="680" y2="168" stroke="#c1121f" marker-end="url(#flr)"/>
+<!-- pipeline -->
+<rect x="420" y="240" width="260" height="96" rx="10" fill="none" stroke="#0b4f8a" stroke-width="2"/>
+<text x="550" y="262" text-anchor="middle" font-weight="700">Pipeline d'extraction</text>
+<text x="550" y="282" text-anchor="middle" font-size="12">Claude Sonnet 5.5 lit l'image (JSON imposé)</text>
+<text x="550" y="300" text-anchor="middle" font-size="12">puis code : Zod, dates, numéros, montants</text>
+<text x="550" y="318" text-anchor="middle" font-size="12">puis garde-fou : chiffre inconnu = résumé remplacé</text>
+<line x1="550" y1="210" x2="550" y2="238" stroke="currentColor" marker-end="url(#fl)"/>
+<line x1="550" y1="336" x2="550" y2="368" stroke="currentColor" marker-end="url(#fl)"/>
+<text x="560" y="358" font-size="12">données vérifiées</text>
+<text x="350" y="452" font-size="12">Chaque proposition est revérifiée en code (date future, numéro présent,</text>
+<text x="350" y="468" font-size="12">enjeu réel pour 3 rappels, rappel déjà programmé).</text>
+<!-- Anthropic -->
+<rect x="820" y="210" width="160" height="150" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="900" y="240" text-anchor="middle" font-weight="700">API Anthropic</text>
+<text x="900" y="266" text-anchor="middle" font-size="12">reçoit l'image</text>
+<text x="900" y="282" text-anchor="middle" font-size="12">(Sonnet) et des</text>
+<text x="900" y="298" text-anchor="middle" font-size="12">données extraites</text>
+<text x="900" y="314" text-anchor="middle" font-size="12">(Haiku). Clé côté</text>
+<text x="900" y="330" text-anchor="middle" font-size="12">serveur seulement</text>
+<line x1="745" y1="105" x2="900" y2="105" stroke="currentColor"/><line x1="900" y1="105" x2="900" y2="208" stroke="currentColor" marker-end="url(#fl)"/>
+<line x1="680" y1="288" x2="818" y2="288" stroke="currentColor" marker-end="url(#fl)"/>
+<!-- flux téléphone <-> fonction -->
+<path d="M250 150 H300 V200 H328" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fl)"/>
+<text x="276" y="250" font-size="12" text-anchor="middle">4. envoi</text>
+<path d="M328 320 H300 V323 H252" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fl)"/>
+<text x="290" y="310" font-size="12" text-anchor="middle">5. réponse</text>
+</g>
+</svg>
+<figcaption>En rouge, la seule partie « agentique » : Haiku choisit les outils. En bleu, ce qui est calculé par du code. Si l'agent échoue, la fonction répond avec l'analyse simple (Sonnet + code) et des actions calculées en code. Si la fonction ne répond pas, l'app appelle la fonction « analyse ».</figcaption>
+</figure>
+
+<h2 id="fait">Travail fait</h2>
+<table class="stack">
+<thead><tr><th>Commit</th><th>Contenu</th></tr></thead>
+<tbody>
+<tr><td>9209322</td><td>Structure : app Expo Router, fonction Supabase <code>analyse</code>, contrat de données partagé <code>shared/types.ts</code>, tests du garde-fou.</td></tr>
+<tr><td>4c7d9a5</td><td>Prototype validé <code>prototype/test-claude/</code> versé dans le dépôt, sans secrets.</td></tr>
+<tr><td>4d81149</td><td>Design « Galet » : écrans sans mots, icônes et chiffres, texte optionnel dans les réglages.</td></tr>
+<tr><td>26998e7</td><td>Agent d'entrée : fonction <code>agent</code>, contrôle de netteté sur le téléphone, reprise de photo, actions proposées, repli vers <code>analyse</code>.</td></tr>
+</tbody>
+</table>
+<p>Côté infrastructure : projet Supabase gratuit <code>hackathon-dauphine</code> (région eu-west-1). La fonction <code>analyse</code> est déployée et testée en ligne. La fonction <code>agent</code> est écrite et testée en local, <span class="r">pas encore déployée</span>.</p>
+
+<h2 id="logiciel">Architecture logicielle</h2>
+<p>Trois blocs, reliés par un contrat de types unique.</p>
+<table class="stack">
+<thead><tr><th>Bloc</th><th>Technologie</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td>App mobile <code>app/</code></td><td>Expo SDK 58, React Native, Expo Router, TypeScript</td><td>Photo, mesure de netteté, voix (synthèse du téléphone), écrans de confirmation, rappels en notifications locales, stockage local.</td></tr>
+<tr><td>Backend <code>supabase/functions/</code></td><td>Supabase Edge Functions (Deno), SDK Anthropic, Zod</td><td>Deux fonctions HTTP : <code>agent</code> (principale) et <code>analyse</code> (repli). Protégées par un secret partagé dans l'en-tête <code>x-app-secret</code>.</td></tr>
+<tr><td>Contrat <code>shared/</code></td><td>Types TypeScript seuls</td><td><code>types.ts</code> est la référence. Copié dans <code>supabase/functions/_shared/</code> par <code>npm run sync:types</code>. <code>mock.json</code> permet de faire tourner l'app sans serveur.</td></tr>
+<tr><td>Tests <code>scripts/</code></td><td>Node 24</td><td>Même code que les fonctions, exécuté en local : garde-fou, analyse, qualité, agent.</td></tr>
+</tbody>
+</table>
+
+<h3>Écrans de l'app (<code>app/src/app/</code>)</h3>
+<table class="stack">
+<thead><tr><th>Fichier</th><th>Écran</th></tr></thead>
+<tbody>
+<tr><td><code>index.tsx</code></td><td>Accueil : gros rond vert pour photographier, badge jaune si la photo est à reprendre.</td></tr>
+<tr><td><code>onboarding.tsx</code></td><td>Premier lancement : choix de la langue, message vocal de bienvenue.</td></tr>
+<tr><td><code>resultat.tsx</code></td><td>Montant, date limite, pièges en icônes. Lecture vocale. Actions proposées par l'agent entourées d'un halo.</td></tr>
+<tr><td><code>confirmer.tsx</code></td><td>Question vocale puis ✓ ou ✗. C'est le seul endroit où une action est exécutée.</td></tr>
+<tr><td><code>rappel.tsx</code></td><td>Ouvert depuis une notification : relit le rappel.</td></tr>
+<tr><td><code>aidant.tsx</code></td><td>Réglages pour un proche qui sait lire : langue, texte affiché, contact de confiance, tout effacer.</td></tr>
+</tbody>
+</table>
+
+<h2 id="ou">Où se trouve l'IA</h2>
+<p>Tous les appels à un modèle sont côté serveur, dans deux fichiers. L'app ne contient aucune clé et aucun appel direct à un LLM.</p>
+<table class="stack">
+<thead><tr><th>Chemin</th><th>Ce qu'il contient</th></tr></thead>
+<tbody>
+<tr><td><code>supabase/functions/_shared/agent.ts</code></td><td>L'agent : prompt système, 6 outils, boucle d'appel (Haiku), seuils de qualité, phrases de reprise, calcul des rappels, repli.</td></tr>
+<tr><td><code>supabase/functions/_shared/pipeline.ts</code></td><td>L'extraction : prompt, schéma JSON imposé, appel vision (Sonnet), validation Zod, vérifications, garde-fou anti-hallucination, résumé de secours.</td></tr>
+<tr><td><code>supabase/functions/agent/index.ts</code></td><td>Point d'entrée HTTP de l'agent : contrôle du secret, validation de l'entrée, repli sur l'analyse simple.</td></tr>
+<tr><td><code>supabase/functions/analyse/index.ts</code></td><td>Point d'entrée HTTP de l'analyse simple.</td></tr>
+<tr><td><code>app/src/lib/qualite.ts</code></td><td>Pas d'IA : mesure de netteté (variance du laplacien) et de luminosité sur le téléphone.</td></tr>
+<tr><td><code>app/src/lib/analyse.ts</code></td><td>Pas d'IA : appel HTTP à <code>agent</code>, repli vers <code>analyse</code>, actions de secours calculées sur le téléphone.</td></tr>
+</tbody>
+</table>
+
+<h2 id="appels">Chaque appel à un modèle</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Appel</th><th>Où</th><th>Modèle et réglages</th><th>Entrée</th><th>Sortie</th></tr></thead>
+<tbody>
+<tr><td class="r">Agent, tours 1 à 4</td><td><code>agent.ts</code>, <code>lancerAgent()</code></td><td>claude-haiku-5-5, effort low, réflexion désactivée, 4000 tokens max</td><td>Verdict de qualité (2 nombres), historique local (émetteur + date), puis résultats des outils. <b>Pas d'image.</b></td><td>Appels d'outils seulement. Aucun texte du modèle n'est lu à voix haute.</td></tr>
+<tr><td class="b">Extraction</td><td><code>pipeline.ts</code>, <code>extraireAvecClaude()</code></td><td>claude-sonnet-5-5, effort low, sortie JSON imposée par schéma, repli serveur Anthropic en cas de refus</td><td>L'image en base64 et la langue choisie.</td><td>JSON : type, émetteur, résumé, importance, dates, numéros, montants, autres chiffres, pièges, proposer un proche, confiance.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Combien d'appels par photo</h3>
+<table class="stack">
+<thead><tr><th>Cas</th><th>Appels Haiku</th><th>Appels Sonnet</th><th>Temps mesuré</th></tr></thead>
+<tbody>
+<tr><td>Photo nette, cas normal</td><td>2</td><td>1</td><td>6,0 à 7,8 s en local</td></tr>
+<tr><td>Photo floue ou sombre (mesure du téléphone)</td><td>1</td><td>0</td><td>1,0 s en local</td></tr>
+<tr><td>Photo douteuse que l'agent rejette</td><td>2</td><td>1 (lancé en avance, perdu)</td><td>non mesuré</td></tr>
+<tr><td>Agent en échec, repli serveur</td><td>1 à 4</td><td>1 ou 2</td><td>non mesuré</td></tr>
+<tr><td>Fonction agent injoignable, repli app</td><td>0</td><td>1</td><td>6,4 s en ligne (analyse simple)</td></tr>
+<tr><td>Plafond absolu</td><td>4</td><td>2</td><td></td></tr>
+</tbody>
+</table>
+<p><b>La boucle.</b> Au tour 1, l'agent appelle en parallèle <code>check_image_quality</code> et <code>extract_document_data</code>, ou seulement <code>ask_retake</code> si la mesure dit « floue » ou « sombre ». Au tour 2, il appelle en parallèle les propositions utiles ou <code>ask_retake</code>. La boucle s'arrête dès qu'un tour ne contient que des propositions réussies, après une demande de reprise, ou à 4 tours. Pour gagner du temps, l'extraction Sonnet démarre dès la réception de la photo si la mesure est bonne, en parallèle du premier appel Haiku.</p>
+<p><b>Réglages mesurés.</b> Les outils « strict » ajoutaient environ 1,3 s par appel Haiku : ils ont été retirés, les entrées sont validées en code. Coût par analyse : non mesuré.</p>
+
+<h2 id="data">Architecture des données</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Donnée</th><th>D'où elle vient</th><th>Traitement</th><th>Où elle reste</th><th>Part chez Anthropic ?</th></tr></thead>
+<tbody>
+<tr><td>Photo du document</td><td>Appareil photo ou galerie</td><td>Réduite à 1568 px, JPEG 0,7, envoyée en base64</td><td>Fichiers de cache sur le téléphone (2 fichiers par photo, pas encore supprimés). Jamais stockée sur Supabase</td><td class="r">Oui, à Sonnet pour l'extraction</td></tr>
+<tr><td>Netteté, luminosité</td><td>Calcul sur le téléphone</td><td>Comparées à des seuils dans <code>agent.ts</code></td><td>Mémoire de la requête seulement</td><td>Oui, à Haiku (2 nombres)</td></tr>
+<tr><td>Historique</td><td>Rappels enregistrés sur le téléphone</td><td>Réduit à émetteur + date limite, 30 entrées max</td><td>Téléphone (AsyncStorage)</td><td>Oui, à Haiku</td></tr>
+<tr><td>Résultat d'analyse</td><td>Sonnet, puis vérifications en code</td><td>Résumé remplacé si un chiffre n'est pas dans l'extraction</td><td>Mémoire vive de l'app, perdu à la fermeture</td><td>Les champs extraits sont renvoyés à Haiku</td></tr>
+<tr><td>Préférences</td><td>Réglages</td><td>Langue, texte affiché, nom et numéro du proche</td><td>Téléphone (AsyncStorage), bouton « tout effacer »</td><td>Non</td></tr>
+<tr><td>Rappels</td><td>Confirmation ✓</td><td>Notifications locales programmées</td><td>Téléphone (AsyncStorage + système)</td><td>Non</td></tr>
+<tr><td>Journaux serveur</td><td>Fonctions Supabase</td><td>Durée, type de document, statut, actions, outils appelés</td><td>Logs Supabase. Pas d'image ni de résumé</td><td>Non</td></tr>
+</tbody>
+</table>
+</div>
+<p>La clé Anthropic est un secret Supabase, jamais dans l'app. Le secret <code>x-app-secret</code> est visible dans l'app : il limite les abus, ce n'est pas une vraie authentification. La durée de conservation des requêtes par Anthropic dépend de la politique de l'API : non vérifiée ici.</p>
+
+<h2 id="ia">Architecture IA : ce que décide le LLM, ce que fixe le code</h2>
+<div class="cols">
+<div class="llm">
+<h3 class="r">Décidé par un LLM</h3>
+<ul>
+<li>Lire l'image : type, émetteur, dates, montants, numéros, pièges (Sonnet).</li>
+<li>Écrire le résumé dans la langue choisie (Sonnet).</li>
+<li>Estimer sa confiance et proposer un proche (Sonnet).</li>
+<li>Choisir les outils : reprendre la photo, ou quelles actions proposer (Haiku).</li>
+<li>Choisir entre rappels renforcés ou simple (Haiku).</li>
+<li>Écrire la phrase « raison » de chaque proposition (Haiku).</li>
+</ul>
+</div>
+<div class="code">
+<h3 class="b">Fixé par du code</h3>
+<ul>
+<li>Mesure de netteté et seuils de qualité.</li>
+<li>Validation du JSON (Zod), dates réelles, numéros tunisiens, montants positifs.</li>
+<li>Garde-fou : un chiffre du résumé absent de l'extraction remplace le résumé par un modèle de phrase.</li>
+<li>Dates des rappels (J-3, J-1, jour J à 9 h, ou J-1), dates passées retirées.</li>
+<li>Trois rappels seulement s'il y a un piège ou une importance haute.</li>
+<li>Numéro proposé : il doit figurer dans l'extraction.</li>
+<li>Raison contenant un chiffre : remplacée par une phrase fixe.</li>
+<li>Phrases de reprise de photo, écrites à l'avance.</li>
+<li>Exécution d'une action : uniquement après ✓.</li>
+</ul>
+</div>
+</div>
+
+<h2 id="etat">Testé, non testé, vision</h2>
+<div class="etat">
+<div class="ok">
+<h3>Testé</h3>
+<ul>
+<li>Garde-fou : 5 tests sur 5 passent (montant inventé, chiffres arabes, date invalide, JSON invalide).</li>
+<li>Analyse simple déployée, sur une facture fictive : 6,4 s, chiffres corrects, résumé conservé.</li>
+<li>Agent en local : photo nette, photo floue, photo limite, rappel déjà programmé.</li>
+<li>App : compilation TypeScript, export Android, expo-doctor 20 sur 20.</li>
+<li>Design Galet testé par Amine sur son téléphone.</li>
+</ul>
+</div>
+<div class="non">
+<h3>Non testé</h3>
+<ul>
+<li>Fonction agent déployée en ligne.</li>
+<li>Parcours agent dans l'app sur un vrai téléphone.</li>
+<li>Seuils de netteté sur de vraies photos (calibrés sur une image générée).</li>
+<li>Vrais documents (une seule facture fictive testée).</li>
+<li>Rappel reçu avec l'app complètement fermée.</li>
+<li>Qualité de la voix en darija (synthèse vocale arabe du téléphone).</li>
+<li>Phrases en darija écrites par l'IA, à faire relire.</li>
+</ul>
+</div>
+<div class="vis">
+<h3>Vision, rien n'est codé</h3>
+<ul>
+<li>Questions à la voix (reconnaissance vocale, par exemple Whisper).</li>
+<li>RAG : base de connaissances sur les démarches tunisiennes.</li>
+<li>Vraie voix darija (synthèse vocale dédiée).</li>
+<li>Notifications envoyées par un serveur.</li>
+<li>Documents de plusieurs pages.</li>
+</ul>
+</div>
+</div>
+
+<h2 id="limites">Limites connues</h2>
+<ul>
+<li>Le garde-fou vérifie les chiffres, pas le sens : une phrase fausse sans chiffre passe.</li>
+<li>Un document mal lu mais cohérent (bon format, mauvais chiffre) n'est pas détecté. Le niveau de confiance et le bouton « proche » sont la protection prévue.</li>
+<li>Un rappel déjà programmé est reconnu par la date et le nom de l'émetteur. Deux écritures très différentes du même émetteur ne seront pas reconnues.</li>
+<li>Une photo douteuse rejetée par l'agent a déjà consommé une extraction Sonnet.</li>
+<li>La fonction <code>analyse</code> en ligne n'a pas encore la dernière version du prompt (nom de la monnaie dans la langue du résumé) : il faut la redéployer.</li>
+<li>L'outil de lint signale 6 erreurs dans des fichiers plus anciens (réglages, notifications). Elles ne bloquent pas la compilation.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -31,6 +31,12 @@ L'agent (Claude Haiku) choisit ses outils :
 
 Rien n'est exécuté sans le ✓ de l'utilisateur. Si l'agent échoue, la fonction répond avec l'analyse simple et des actions calculées en code ; si la fonction `agent` ne répond pas, l'app appelle `analyse`.
 
+## Historique local
+
+Chaque analyse est enregistrée sur le téléphone (`app/src/lib/historique.ts`, 30 documents au plus, sans photo).
+L'écran Historique (icône horloge sur l'accueil) relit un document sans rappeler Claude et montre ses rappels à venir, annulables.
+Un document rephotographié est reconnu par son identifiant (type + montant à payer + date la plus tardive, `app/src/lib/document-id.ts`) : pas de doublon, et les rappels déjà programmés ne sont pas reproposés. « Tout effacer » vide aussi l'historique et annule les notifications.
+
 ## Lancer l'app
 
 ```powershell
@@ -48,6 +54,7 @@ Sans `.env`, l'app démarre en **mode mock** (bandeau rouge).
 npm install
 copy .env.example .env   # remplir ANTHROPIC_API_KEY et APP_SECRET
 npm run test:verif                                   # vérifications en code, sans appel IA
+npm run test:historique                              # identifiant document, sans appel IA
 npm run test:analyse -- test-docs\facture-fictive.jpg darija
 npm run test:qualite -- test-docs\qualite             # seuils de netteté sur des vignettes de 512 px
 npm run test:agent -- test-docs\facture-fictive.jpg test-docs\qualite\a-nette.jpg darija

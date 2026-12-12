@@ -4,20 +4,15 @@ import { useEffect } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, router } from "expo-router";
-import type { Analyse } from "@shared/types";
 import { Rond } from "@/components/rond";
 import { Icone } from "@/components/icones";
-import { Calendrier, CarteMontant, CartePiege, iconeType } from "@/components/cartes";
+import { Calendrier, CarteMontant, CartePiege, iconeType, montantPrincipal } from "@/components/cartes";
 import { memoire } from "@/lib/analyse";
 import { usePrefs } from "@/lib/prefs-context";
 import { parler, taire, useParlant } from "@/lib/voix";
 import { dateLimite } from "@/lib/rappels";
 import { C, POLICE, ombre } from "@/theme";
 
-// Le montant à mettre en avant : celui « à payer » s'il existe, sinon le premier.
-function montantPrincipal(a: Analyse) {
-  return a.montants.find((m) => /payer|total|net/i.test(m.pourquoi)) ?? a.montants[0] ?? null;
-}
 
 export default function Resultat() {
   const { prefs } = usePrefs();
@@ -25,7 +20,8 @@ export default function Resultat() {
   const parlant = useParlant();
   const langue = prefs?.langue ?? "darija";
   const a = memoire.dernier?.analyse;
-  const texteLu = a ? [a.resume, ...a.pieges].join(" ") : "";
+  // intro : par exemple « tu as déjà cette facture » (document reconnu dans l'historique).
+  const texteLu = a ? [memoire.intro, a.resume, ...a.pieges].filter(Boolean).join(" ") : "";
 
   useEffect(() => {
     if (texteLu) parler(texteLu, langue);

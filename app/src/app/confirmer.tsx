@@ -55,7 +55,7 @@ export default function Confirmer() {
       if (!(await preparerNotifications())) return parler("Notifications refusées.", langue);
       const dates = DEMO ? datesDepuisJours([], true)
         : pRappel?.dates.length ? datesDepuisJours(pRappel.dates) : datesProposees(a!, limite.date);
-      await programmerRappels(a!, dates, langue, limite.date);
+      await programmerRappels(a!, dates, langue, limite.date, memoire.docId);
       setFait(true);
       parler(dire("rappel_cree", langue), langue, () => router.back());
     } else if (action === "appel" && numero) {

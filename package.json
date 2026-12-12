@@ -8,7 +8,8 @@
     "test:verif": "node scripts/test-verification.ts",
     "test:analyse": "node --env-file=.env scripts/test-analyse.ts",
     "test:agent": "node --env-file=.env scripts/test-agent.ts",
-    "test:qualite": "node scripts/test-qualite.ts"
+    "test:qualite": "node scripts/test-qualite.ts",
+    "test:historique": "node scripts/test-historique.ts"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.20.0",

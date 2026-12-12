@@ -3,7 +3,7 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import type { Analyse, Langue, Rappel } from "@shared/types";
-import { ajouterRappels } from "./stockage";
+import { ajouterRappels, ecrireRappels, lireRappels } from "./stockage";
 
 const CANAL = "rappels";
 
@@ -52,7 +52,7 @@ const TEXTE: Record<Langue, (quoi: string, limite: string) => string> = {
   fr: (quoi, limite) => `Rappel : ${quoi}. Date limite le ${limite}.`,
 };
 
-export async function programmerRappels(a: Analyse, dates: Date[], langue: Langue, limiteIso?: string): Promise<Rappel[]> {
+export async function programmerRappels(a: Analyse, dates: Date[], langue: Langue, limiteIso?: string, documentId?: string): Promise<Rappel[]> {
   const limite = (limiteIso && a.dates.find((d) => d.date === limiteIso)) || dateLimite(a);
   if (!limite) return [];
   const [y, m, d] = limite.date.split("-");
@@ -65,8 +65,23 @@ export async function programmerRappels(a: Analyse, dates: Date[], langue: Langu
       content: { title: "⏰ " + (a.emetteur || "Rappel"), body: message, data: { message, langue } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: dt, channelId: CANAL },
     });
-    crees.push({ id, titre: a.emetteur || "Rappel", message, date_rappel: dt.toISOString(), date_limite: limite.date, statut: "prevu", emetteur: a.emetteur });
+    crees.push({ id, titre: a.emetteur || "Rappel", message, date_rappel: dt.toISOString(), date_limite: limite.date, statut: "prevu", emetteur: a.emetteur, document_id: documentId });
   }
   await ajouterRappels(crees);
   return crees;
+}
+
+// Rappels encore à venir (statut prévu, date future), éventuellement pour un document donné.
+export async function rappelsActifs(documentId?: string): Promise<Rappel[]> {
+  const maintenant = new Date().toISOString();
+  return (await lireRappels()).filter(
+    (r) => r.statut === "prevu" && r.date_rappel > maintenant && (!documentId || r.document_id === documentId),
+  );
+}
+
+// Annule la notification programmée et garde la trace (statut "annule").
+export async function annulerRappel(id: string) {
+  await Notifications.cancelScheduledNotificationAsync(id).catch(() => {});
+  const tous = await lireRappels();
+  await ecrireRappels(tous.map((r) => (r.id === id ? { ...r, statut: "annule" as const } : r)));
 }

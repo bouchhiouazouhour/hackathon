@@ -11,7 +11,8 @@ import { PastillesLangue } from "@/components/cartes";
 import { usePrefs } from "@/lib/prefs-context";
 import { parler, taire } from "@/lib/voix";
 import { dire } from "@/lib/phrases";
-import { lancerAgent, memoire, prendrePhoto } from "@/lib/analyse";
+import { afficherDocument, lancerAgent, prendrePhoto } from "@/lib/analyse";
+import { enregistrerDocument } from "@/lib/historique";
 import { MODE_MOCK } from "@/lib/config";
 import { C, POLICE } from "@/theme";
 
@@ -51,8 +52,9 @@ export default function Accueil() {
         parler(r.message, langue);
         return;
       }
-      memoire.dernier = r.resultat;
-      memoire.actions = r.actions;
+      // Historique local : même document déjà photographié -> pas de doublon, rappels existants réutilisés.
+      const { doc, deja } = await enregistrerDocument(r.resultat, langue);
+      await afficherDocument(r.resultat, r.actions, doc.id, deja ? dire("deja_vu", langue) : undefined);
       router.push("/resultat");
     } catch (e) {
       console.warn(e);
@@ -69,6 +71,7 @@ export default function Accueil() {
 
       <View style={styles.haut}>
         <Rond label={dire("aide", langue)} icone="haut-parleur" onPress={() => parler(reprise ?? dire("aide", langue), langue)} onDecrire={decrire} ombre={null} />
+        <Rond label={dire("historique", langue)} icone="horloge" onPress={() => router.push("/historique")} onDecrire={decrire} ombre={null} />
         <Rond label="Photo déjà prise" icone="image" onPress={() => lirePapier("galerie")} onDecrire={decrire} ombre={null} />
         <Rond label="Réglages" icone="reglages" onPress={() => router.push("/aidant")} onDecrire={decrire} ombre={null} />
       </View>

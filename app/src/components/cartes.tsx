@@ -16,6 +16,11 @@ export function Calendrier({ iso, echelle = 1, label }: { iso: string; echelle?:
   );
 }
 
+// Le montant à mettre en avant : celui « à payer » s'il existe, sinon le premier.
+export function montantPrincipal(a: Analyse) {
+  return a.montants.find((m) => /payer|total|net/i.test(m.pourquoi)) ?? a.montants[0] ?? null;
+}
+
 // 85.4 TND -> "85,400" (le dinar compte 3 décimales).
 export function formatMontant(valeur: number, devise: string) {
   return devise === "TND" ? valeur.toFixed(3).replace(".", ",") : String(valeur).replace(".", ",");

@@ -7,7 +7,7 @@ import mock from "@shared/mock.json";
 import { APP_SECRET, MODE_MOCK, URL_AGENT, URL_ANALYSE } from "./config";
 import { base64VersOctets, mesurerQualiteJpeg } from "./qualite";
 import { lireRappels } from "./stockage";
-import { dateLimite } from "./rappels";
+import { dateLimite, rappelsActifs } from "./rappels";
 
 export type Photo = { uri: string; base64: string; qualite?: Qualite };
 
@@ -123,5 +123,21 @@ export async function lancerAgent(photo: Photo, langue: Langue): Promise<Reponse
   };
 }
 
-// Le dernier résultat, partagé entre les écrans (pas stocké : vie privée).
-export const memoire: { dernier: ReponseAnalyse | null; actions: ActionProposee[] } = { dernier: null, actions: [] };
+// Le document affiché, partagé entre les écrans (en mémoire vive ; l'historique, lui, est dans historique.ts).
+export const memoire: {
+  dernier: ReponseAnalyse | null;
+  actions: ActionProposee[];
+  intro?: string; // phrase lue avant le résumé (ex : document déjà vu)
+  docId?: string; // identifiant du document, attaché aux rappels créés
+} = { dernier: null, actions: [] };
+
+// Prépare l'écran résultat. Si des rappels sont déjà programmés pour ce document, on ne les repropose pas.
+export async function afficherDocument(resultat: ReponseAnalyse, actions: ActionProposee[], docId: string, intro?: string) {
+  const actifs = await rappelsActifs(docId);
+  memoire.dernier = resultat;
+  memoire.docId = docId;
+  memoire.intro = intro;
+  memoire.actions = actifs.length
+    ? actions.map((x) => (x.type === "rappel" ? { ...x, deja_programme: true, dates: [] } : x))
+    : actions;
+}
