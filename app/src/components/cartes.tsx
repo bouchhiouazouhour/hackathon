@@ -68,7 +68,8 @@ export function iconeType(a: Analyse): NomIcone {
   return "fichier";
 }
 
-const LETTRE: Record<Langue, string> = { darija: "تـ", ar: "ع", fr: "Fr" };
+// Drapeaux : Tunisie = darija, Arabie saoudite = arabe simple (choix d'équipe), France = français.
+export const DRAPEAU: Record<Langue, string> = { darija: "🇹🇳", ar: "🇸🇦", fr: "🇫🇷" };
 const NOM_LANGUE: Record<Langue, string> = { darija: "تونسي", ar: "عربي", fr: "Français" };
 
 export function PastillesLangue({ langue, onChoisir }: { langue: Langue; onChoisir: (l: Langue) => void }) {
@@ -80,7 +81,7 @@ export function PastillesLangue({ langue, onChoisir }: { langue: Langue; onChois
           <Pressable key={l} accessibilityRole="button" accessibilityLabel={NOM_LANGUE[l]} accessibilityState={{ selected: actif }}
             onPress={() => onChoisir(l)}
             style={[{ width: 92, height: 92, borderRadius: 46, borderWidth: 5, borderColor: actif ? C.olivier : "transparent", backgroundColor: C.blanc, alignItems: "center", justifyContent: "center" }, ombre()]}>
-            <Text style={{ fontFamily: POLICE.gras, fontSize: 34, color: C.encre }}>{LETTRE[l]}</Text>
+            <Text style={{ fontSize: 48, lineHeight: 60 }}>{DRAPEAU[l]}</Text>
             {actif && (
               <View style={{ position: "absolute", right: -4, bottom: -4, width: 30, height: 30, borderRadius: 15, backgroundColor: C.olivier, alignItems: "center", justifyContent: "center" }}>
                 <Icone nom="oui" taille={18} couleur={C.blanc} epaisseur={3.5} />

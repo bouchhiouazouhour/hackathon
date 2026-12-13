@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import type { Langue } from "@shared/types";
 import { usePrefs } from "@/lib/prefs-context";
 import { toutEffacer } from "@/lib/stockage";
+import { DRAPEAU } from "@/components/cartes";
 import { taire } from "@/lib/voix";
 import { C, POLICE } from "@/theme";
 
@@ -42,7 +43,7 @@ export default function Aidant() {
         style: "destructive",
         onPress: async () => {
           await toutEffacer();
-          await maj({ onboarding_fait: false, proche: null });
+          await maj({ onboarding_fait: false, proche: null, conditions_version: 0 });
           router.replace("/onboarding");
         },
       },
@@ -57,7 +58,7 @@ export default function Aidant() {
       <View style={styles.ligne}>
         {(["darija", "ar", "fr"] as Langue[]).map((l) => (
           <Pressable key={l} onPress={() => setLangue(l)} style={[styles.choix, langue === l && styles.choixActif]}>
-            <Text style={[styles.choixTexte, langue === l && { color: "white" }]}>{{ darija: "Darija", ar: "Arabe", fr: "Français" }[l]}</Text>
+            <Text style={[styles.choixTexte, langue === l && { color: "white" }]}>{DRAPEAU[l]} {{ darija: "Darija", ar: "Arabe", fr: "Français" }[l]}</Text>
           </Pressable>
         ))}
       </View>
@@ -81,6 +82,9 @@ export default function Aidant() {
 
       <Pressable style={[styles.bouton, { backgroundColor: C.olivier }]} onPress={enregistrer}>
         <Text style={styles.boutonTexte}>Enregistrer</Text>
+      </Pressable>
+      <Pressable style={[styles.bouton, { backgroundColor: C.bleu }]} onPress={() => router.push({ pathname: "/conditions", params: { relire: "1" } })}>
+        <Text style={styles.boutonTexte}>خصوصية · Confidentialité</Text>
       </Pressable>
       <Pressable style={[styles.bouton, { backgroundColor: C.terracotta }]} onPress={effacer}>
         <Text style={styles.boutonTexte}>Tout effacer de ce téléphone</Text>

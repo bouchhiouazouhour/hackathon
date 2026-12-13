@@ -10,7 +10,7 @@ import { Rond } from "@/components/rond";
 import { Icone } from "@/components/icones";
 import { Calendrier, formatMontant, iconeType, montantPrincipal } from "@/components/cartes";
 import { actionsLocales, afficherDocument } from "@/lib/analyse";
-import { lireHistorique, type DocHistorique } from "@/lib/historique";
+import { lireHistorique, supprimerDocument, type DocHistorique } from "@/lib/historique";
 import { annulerRappel, dateLimite, rappelsActifs } from "@/lib/rappels";
 import { usePrefs } from "@/lib/prefs-context";
 import { parler, taire } from "@/lib/voix";
@@ -23,7 +23,7 @@ export default function Historique() {
   const langue = prefs?.langue ?? "darija";
   const [docs, setDocs] = useState<DocHistorique[] | null>(null);
   const [rappels, setRappels] = useState<Rappel[]>([]);
-  const [arme, setArme] = useState<string | null>(null); // rappel en attente de confirmation d'annulation
+  const [arme, setArme] = useState<string | null>(null); // rappel ou document en attente de confirmation
 
   const charger = useCallback(async () => {
     const [h, r] = await Promise.all([lireHistorique(), rappelsActifs()]);
@@ -64,6 +64,18 @@ export default function Historique() {
     parler(dire("rappel_annule", langue), langue);
   }
 
+  async function supprimer(d: DocHistorique) {
+    const cle = `doc:${d.id}`;
+    if (arme !== cle) {
+      setArme(cle);
+      return parler(dire("doc_supprimer", langue), langue);
+    }
+    setArme(null);
+    await supprimerDocument(d.id);
+    await charger();
+    parler(dire("doc_supprime", langue), langue);
+  }
+
   return (
     <View style={[styles.page, { paddingTop: insets.top + 22, paddingBottom: insets.bottom + 16 }]}>
       <View style={styles.entete}>
@@ -73,6 +85,7 @@ export default function Historique() {
         </View>
         <Rond label={dire("historique", langue)} icone="haut-parleur" onPress={() => parler(dire(docs?.length ? "historique" : "historique_vide", langue), langue)}
           onDecrire={decrire} ombre={null} style={{ marginLeft: "auto" }} />
+        <Rond label="خصوصية" icone="tampon" onPress={() => router.push({ pathname: "/conditions", params: { relire: "1" } })} onDecrire={decrire} ombre={null} />
       </View>
 
       {docs && docs.length === 0 ? (
@@ -105,6 +118,11 @@ export default function Historique() {
                   </View>
                   {limite && <Calendrier iso={limite.date} echelle={0.6} label={limite.quoi} />}
                   <Icone nom="play" taille={26} couleur={C.olivier} />
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={dire("doc_supprimer", langue)} hitSlop={10}
+                  onPress={() => supprimer(d)}
+                  style={[styles.effacer, arme === `doc:${d.id}` && { backgroundColor: C.terracotta }]}>
+                  <Icone nom={arme === `doc:${d.id}` ? "oui" : "non"} taille={18} couleur={arme === `doc:${d.id}` ? C.blanc : C.terracotta} epaisseur={3} />
                 </Pressable>
 
                 {siens.length > 0 && (
@@ -147,5 +165,6 @@ const styles = StyleSheet.create({
   rappels: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   puce: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.fond, borderRadius: 22, paddingVertical: 6, paddingLeft: 10, paddingRight: 6 },
   jour: { fontFamily: POLICE.gras, fontSize: 17, color: C.encre },
+  effacer: { position: "absolute", top: -8, right: -8, width: 34, height: 34, borderRadius: 17, backgroundColor: C.blanc, borderWidth: 2, borderColor: C.terracotta, alignItems: "center", justifyContent: "center" },
   annuler: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.blanc, alignItems: "center", justifyContent: "center" },
 });

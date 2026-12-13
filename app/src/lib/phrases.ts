@@ -19,7 +19,9 @@ type Cle =
   | "historique"
   | "historique_vide"
   | "rappel_annuler"
-  | "rappel_annule";
+  | "rappel_annule"
+  | "doc_supprimer"
+  | "doc_supprime";
 
 export const PHRASES: Record<Cle, Record<Langue, string>> = {
   bienvenue: {
@@ -113,6 +115,16 @@ export const PHRASES: Record<Cle, Record<Langue, string>> = {
     darija: "باهي، بطّلت الرابل.",
     ar: "حسنا، تم إلغاء التذكير.",
     fr: "D'accord, le rappel est annulé.",
+  },
+  doc_supprimer: {
+    darija: "تحب تفسخ الورقة هذي؟ اضغط مرة أخرى باش تفسخها.",
+    ar: "هل تريد حذف هذه الورقة؟ اضغط مرة أخرى لحذفها.",
+    fr: "Tu veux effacer ce papier ? Appuie encore une fois pour l'effacer.",
+  },
+  doc_supprime: {
+    darija: "باهي، الورقة تفسخت.",
+    ar: "حسنا، تم حذف الورقة.",
+    fr: "D'accord, le papier est effacé.",
   },
 };
 

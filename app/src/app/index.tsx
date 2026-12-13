@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import type { Langue } from "@shared/types";
 import { Rond } from "@/components/rond";
+import { VERSION_CONDITIONS } from "@/lib/conditions";
 import { Galet, Icone, PapierQuiParle } from "@/components/icones";
 import { PastillesLangue } from "@/components/cartes";
 import { usePrefs } from "@/lib/prefs-context";
@@ -33,6 +34,7 @@ export default function Accueil() {
 
   if (!prefs) return null;
   if (!prefs.onboarding_fait) return <Redirect href="/onboarding" />;
+  if (prefs.conditions_version < VERSION_CONDITIONS) return <Redirect href="/conditions" />;
 
   const decrire = (t: string) => parler(t, langue);
   const choisirLangue = (l: Langue) => maj({ langue: l });

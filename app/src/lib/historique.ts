@@ -3,6 +3,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Analyse, Langue, ReponseAnalyse } from "@shared/types";
 import { idDocument } from "./document-id";
+import { annulerRappel, rappelsActifs } from "./rappels";
 
 export const CLE_HISTORIQUE = "historique-v1";
 const MAX = 30;
@@ -22,6 +23,13 @@ export async function lireHistorique(): Promise<DocHistorique[]> {
   } catch {
     return [];
   }
+}
+
+// Supprime un document de l'historique et annule ses rappels à venir.
+export async function supprimerDocument(id: string): Promise<void> {
+  const liste = await lireHistorique();
+  await AsyncStorage.setItem(CLE_HISTORIQUE, JSON.stringify(liste.filter((d) => d.id !== id)));
+  for (const r of await rappelsActifs(id)) await annulerRappel(r.id);
 }
 
 // Ajoute ou met à jour. deja = true si le même document était déjà dans l'historique.

@@ -28,7 +28,7 @@ export default function Onboarding() {
   async function terminer(aidant: boolean) {
     taire();
     await maj({ onboarding_fait: true, langue });
-    router.replace(aidant ? "/aidant" : "/");
+    router.replace({ pathname: "/conditions", params: { suite: aidant ? "aidant" : "accueil" } }); // accord obligatoire avant la suite
   }
 
   return (

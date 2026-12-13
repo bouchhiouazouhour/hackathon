@@ -7,8 +7,8 @@ const CLES = { prefs: "prefs-v1", rappels: "rappels-v1" };
 
 // afficher_texte : option des réglages. Par défaut, le résumé n'est pas écrit à l'écran (écrans sans mots).
 // mode_demo : le rappel sonne 10 secondes après le ✓ (présentation). Désactivé par défaut.
-export type Prefs = { onboarding_fait: boolean; langue: Langue; proche: Proche | null; afficher_texte: boolean; mode_demo: boolean };
-const PREFS_DEFAUT: Prefs = { onboarding_fait: false, langue: "darija", proche: null, afficher_texte: false, mode_demo: false };
+export type Prefs = { onboarding_fait: boolean; langue: Langue; proche: Proche | null; afficher_texte: boolean; mode_demo: boolean; conditions_version: number };
+const PREFS_DEFAUT: Prefs = { onboarding_fait: false, langue: "darija", proche: null, afficher_texte: false, mode_demo: false, conditions_version: 0 };
 
 async function lire<T>(cle: string, defaut: T): Promise<T> {
   try {
