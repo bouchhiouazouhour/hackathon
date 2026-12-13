@@ -113,8 +113,21 @@ Règles :
 - Le champ "resume" est écrit ${LANGUES[langue]}, en 3 phrases maximum, sans jargon : ce que c'est, combien, avant quand.
 - Dans "resume", écris les montants et les dates en chiffres (ex : 85.400 et 15/01/2027), jamais en lettres, avec le nom de la monnaie dans la langue du résumé.
 - Chaque nombre cité dans "resume" doit aussi figurer dans "montants", "dates", "numeros" ou "autres_chiffres".
-- Si la photo n'est pas un document ou est illisible, dis-le dans "resume" et mets "confiance" sous 0.3.`;
+- Si la photo n'est pas un document ou est illisible, dis-le dans "resume" et mets "confiance" sous 0.3.${langue === "darija" ? DARIJA : ""}`;
 }
+
+// Le résumé darija est lu par une voix arabe : il doit être écrit comme on parle à Tunis, pas en arabe standard.
+const DARIJA = `
+Darija tunisienne pour "resume" et "pieges" :
+- Phrases très courtes (10 mots maximum), mots de tous les jours.
+- Vocabulaire : facture = فاتورة ; électricité = الضو ; eau = الماء ; payer = تخلّص ; paiement = الخلاص ; il faut = لازمك ; avant = قبل ;
+  pénalité = خطية ; coupure = يقصّولك ; dernier délai = آخر أجل ; ceci = هاذي ; maintenant = توّا ; beaucoup = برشا ; appeler = كلّم ; de (possession) = متاع.
+- Négation tunisienne : ما ... ش (ex : ما تنساش).
+- Interdit (arabe standard) : يجب، عليك أن، هذه، سوف، لديك، الرجاء، حيث، قيمة، يرجى.
+- Modèles de phrases (remplace les crochets par les vraies valeurs du document) :
+  « هاذي فاتورة الضو متاع الستاغ. »
+  « لازمك تخلّص [المبلغ] دينار قبل [التاريخ]. »
+  « كان ما خلّصتش في الوقت، تنجم تجيك خطية. »`;
 
 // ---------- Étape 2 : extraction par Claude ----------
 
