@@ -104,8 +104,9 @@ export default function Historique() {
             const siens = rappels.filter((r) => r.document_id === d.id).sort((x, y) => x.date_rappel.localeCompare(y.date_rappel));
             return (
               <View style={[styles.carte, ombre()]}>
+                <View style={styles.ligne}>
                 <Pressable accessibilityRole="button" accessibilityLabel={d.analyse.resume} onPress={() => ouvrir(d)}
-                  onLongPress={() => decrire(d.analyse.resume)} style={({ pressed }) => [styles.ligne, pressed && { opacity: 0.7 }]}>
+                  onLongPress={() => decrire(d.analyse.resume)} style={({ pressed }) => [styles.ligne, { flex: 1 }, pressed && { opacity: 0.7 }]}>
                   <View style={styles.type}><Icone nom={iconeType(d.analyse)} taille={34} /></View>
                   <View style={{ flex: 1 }}>
                     {m ? (
@@ -119,11 +120,12 @@ export default function Historique() {
                   {limite && <Calendrier iso={limite.date} echelle={0.6} label={limite.quoi} />}
                   <Icone nom="play" taille={26} couleur={C.olivier} />
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={dire("doc_supprimer", langue)} hitSlop={10}
-                  onPress={() => supprimer(d)}
-                  style={[styles.effacer, arme === `doc:${d.id}` && { backgroundColor: C.terracotta }]}>
-                  <Icone nom={arme === `doc:${d.id}` ? "oui" : "non"} taille={18} couleur={arme === `doc:${d.id}` ? C.blanc : C.terracotta} epaisseur={3} />
+                <Pressable accessibilityRole="button" accessibilityLabel={dire("doc_supprimer", langue)} hitSlop={6}
+                  onPress={() => supprimer(d)} onLongPress={() => decrire(dire("doc_supprimer", langue))}
+                  style={({ pressed }) => [styles.effacer, arme === `doc:${d.id}` && styles.effacerArme, pressed && { transform: [{ scale: 0.94 }] }]}>
+                  <Icone nom="poubelle" taille={24} couleur={arme === `doc:${d.id}` ? C.blanc : C.terracotta} epaisseur={2.4} />
                 </Pressable>
+                </View>
 
                 {siens.length > 0 && (
                   <View style={styles.rappels}>
@@ -165,6 +167,8 @@ const styles = StyleSheet.create({
   rappels: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   puce: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.fond, borderRadius: 22, paddingVertical: 6, paddingLeft: 10, paddingRight: 6 },
   jour: { fontFamily: POLICE.gras, fontSize: 17, color: C.encre },
-  effacer: { position: "absolute", top: -8, right: -8, width: 34, height: 34, borderRadius: 17, backgroundColor: C.blanc, borderWidth: 2, borderColor: C.terracotta, alignItems: "center", justifyContent: "center" },
+  // Bouton poubelle dans la carte (pas en débord) : galet clair, rouge plein au 1er appui = « appuie encore pour effacer ».
+  effacer: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.fond, alignItems: "center", justifyContent: "center" },
+  effacerArme: { backgroundColor: C.terracotta, boxShadow: `0px 0px 0px 6px ${C.terracotta}33` },
   annuler: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.blanc, alignItems: "center", justifyContent: "center" },
 });

@@ -5,7 +5,7 @@ import { C } from "@/theme";
 export type NomIcone =
   | "haut-parleur" | "reglages" | "retour" | "pause" | "play" | "reecouter" | "cloche" | "telephone"
   | "proche" | "oui" | "non" | "argent" | "attention" | "horloge" | "plus" | "eclair" | "goutte"
-  | "pilule" | "banque" | "tampon" | "fichier" | "image" | "maison";
+  | "pilule" | "banque" | "tampon" | "fichier" | "image" | "maison" | "poubelle";
 
 const TRACES: Record<NomIcone, React.ReactNode> = {
   "haut-parleur": (<><Path d="M11 5 6 9H2v6h4l5 4V5z" /><Path d="M15.5 8.5a5 5 0 0 1 0 7" /><Path d="M19 5a10 10 0 0 1 0 14" /></>),
@@ -30,6 +30,7 @@ const TRACES: Record<NomIcone, React.ReactNode> = {
   tampon: (<><Path d="M5 22h14" /><Path d="M19 14H5a2 2 0 0 0-2 2v3h18v-3a2 2 0 0 0-2-2z" /><Path d="M9 14V9a3 3 0 1 1 6 0v5" /></>),
   fichier: (<><Path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><Path d="M14 2v6h6" /></>),
   image: (<><Rect x="3" y="3" width="18" height="18" rx="3" /><Circle cx="9" cy="9" r="2" /><Path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></>),
+  poubelle: (<><Path d="M3 6h18" /><Path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><Path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" /><Path d="M10 11v6M14 11v6" /></>),
   maison: (<><Path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></>),
 };
 
