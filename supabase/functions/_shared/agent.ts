@@ -362,6 +362,14 @@ Historique local (rappels déjà programmés) : ${historique.length ? JSON.strin
   if (!propositionsFaites) {
     ctx.actions = actionsParDefaut(ctx.resultat.analyse, req.langue, aujourdhui, historique);
     etapes.push("actions par défaut (code)");
+  } else {
+    // Filet de sécurité : si l'agent oublie un rappel (date limite future) ou un appel (numéro lu), le code l'ajoute.
+    const manquantes = actionsParDefaut(ctx.resultat.analyse, req.langue, aujourdhui, historique)
+      .filter((d) => !ctx.actions.some((x) => x.type === d.type));
+    if (manquantes.length) {
+      ctx.actions = [...manquantes, ...ctx.actions];
+      etapes.push(`ajouté par le code : ${manquantes.map((x) => x.type).join(",")}`);
+    }
   }
   return {
     statut: "ok", message: ctx.resultat.analyse.resume, resultat: ctx.resultat,
